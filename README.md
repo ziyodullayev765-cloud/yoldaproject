@@ -125,11 +125,44 @@ cheklovlar:
 - **Spam himoyasi zaif.** Bir raqamdan daqiqasiga bitta buyurtma cheklovi bor,
   lekin u serverless muhitda to'liq ishonchli emas. Ko'p spam kelsa, formaga
   SMS tasdiqlash qo'shish kerak bo'ladi.
-- **Buyurtmalar tarixi saqlanmaydi.** Faqat Telegramdagi xabarlar qoladi.
-  Statistika, hisobot yoki "kim qancha yuk tashidi" kerak bo'lsa — baza kerak.
+- **Buyurtmalar tarixi ixtiyoriy.** Asosiy oqim (sayt → Telegram) baribir
+  bazasiz ishlaydi. Admin panelda tarixni ko'rish uchungina Redis
+  ulanadi — pastdagi "Admin panel" bo'limiga qarang.
 
 Bular jiddiy muammoga aylansa, avval yozilgan to'liq backend (`yolda-api`)
 shu ehtiyojlarni qoplaydi.
+
+---
+
+## Admin panel
+
+`/admin` sahifasi — parol bilan himoyalangan, buyurtmalar ro'yxatini
+ko'rsatadigan oddiy panel.
+
+### Kirish
+
+Vercel'dagi Environment Variables bo'limiga qo'shing:
+
+| O'zgaruvchi | Ma'nosi |
+| --- | --- |
+| `ADMIN_PASSWORD` | Panelga kirish uchun umumiy parol |
+| `ADMIN_SESSION_SECRET` | Sessiya cookie'sini imzolash uchun tasodifiy uzun matn (masalan `openssl rand -hex 32`) |
+
+Shu ikkitasi bo'lmasa, `/admin` doim "sozlanmagan" xatosini beradi.
+
+### Buyurtmalar tarixi (ixtiyoriy)
+
+Standart holatda panelga kirish ishlaydi, lekin buyurtmalar ro'yxati bo'sh
+ko'rinadi — chunki hech qanday baza ulanmagan. Tarixni ko'rish uchun:
+
+1. Vercel loyihasida **Storage → Marketplace Database Providers** dan
+   **Redis** integratsiyasini qo'shing (Upstash asosida, bepul tarif bor)
+2. Loyihaga ulang — `UPSTASH_REDIS_REST_URL` va `UPSTASH_REDIS_REST_TOKEN`
+   avtomatik qo'shiladi
+3. **Deployments → ⋯ → Redeploy** bosing
+
+Shundan keyin har bir yangi buyurtma va uning holati (ochiq / olindi) admin
+panelda ko'rinadi. Buyurtmalar 30 kundan keyin o'zi o'chadi.
 
 ---
 
@@ -151,10 +184,18 @@ qiymatlarini ham birga o'zgartiring.
 
 ```
 yolda-web/
-├── index.html        sayt (dizayn + buyurtma formasi)
+├── index.html         sayt (dizayn + buyurtma formasi)
+├── admin.html         admin panel (parol bilan kirish + buyurtmalar ro'yxati)
 ├── api/
-│   ├── order.js      sayt → Telegram guruh
-│   └── telegram.js   tugma bosilishi → xabarni yangilash
+│   ├── order.js       sayt → Telegram guruh
+│   ├── telegram.js    tugma bosilishi → xabarni yangilash
+│   ├── _auth.js        admin sessiya/parol tekshiruvi
+│   ├── _store.js        buyurtmalar tarixi (ixtiyoriy, Redis)
+│   └── admin/
+│       ├── login.js    admin kirish
+│       ├── logout.js   admin chiqish
+│       └── orders.js   buyurtmalar ro'yxati (API)
+├── package.json
 ├── vercel.json
 └── .env.example
 ```

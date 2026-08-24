@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>YO'LDA — Admin panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F9FAFB; --card:#FFFFFF; --ink:#0F172A; --ink-soft:#475569; --muted:#94A3B8;
+    --route:#1D4ED8; --route-dark:#1E40AF; --stamp:#06B6D4; --border:#E2E8F0;
+    --ok:#22C55E; --warn:#F59E0B; --danger:#EF4444;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;
+    line-height:1.6;min-height:100vh;
+  }
+  a{color:inherit;}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 64px;}
+
+  /* ---------- LOGIN ---------- */
+  .login-shell{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .login-card{
+    width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);
+    border-radius:20px;padding:32px 28px;box-shadow:0 12px 28px rgba(15,23,42,0.09);
+  }
+  .login-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;
+    letter-spacing:-0.02em;margin:0 0 6px;
+  }
+  .login-sub{font-size:13.5px;color:var(--ink-soft);margin:0 0 24px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:8px;}
+  input[type=password]{
+    width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--border);
+    border-radius:10px;background:#fff;color:var(--ink);font-family:'Inter',sans-serif;
+    font-size:15px;transition:border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input[type=password]:focus{outline:none;border-color:var(--route);box-shadow:0 0 0 4px rgba(29,78,216,0.14);}
+  .btn{
+    width:100%;min-height:48px;padding:13px;border:none;border-radius:999px;
+    font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;
+    background:linear-gradient(135deg, var(--route), var(--route-dark));color:#fff;
+    margin-top:16px;transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(29,78,216,0.28);}
+  .btn:disabled{opacity:0.55;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn.ghost{
+    background:#fff;color:var(--route-dark);border:1px solid var(--border);
+    width:auto;min-height:38px;padding:8px 16px;font-size:13.5px;margin-top:0;
+  }
+  .error{
+    margin-top:14px;font-size:13.5px;color:#B91C1C;background:rgba(239,68,68,0.08);
+    border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:10px 12px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- DASHBOARD ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap;}
+  .brand{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.01em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .brand span{color:var(--stamp);}
+  .top-actions{display:flex;gap:10px;align-items:center;}
+  .kv-warning{
+    background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#92400E;
+    border-radius:12px;padding:14px 16px;font-size:13.5px;margin-bottom:20px;line-height:1.6;
+  }
+  .table-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;font-size:11.5px;letter-spacing:0.04em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:rgba(29,78,216,0.03);}
+  .code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .route{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;}
+  .price{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    padding:4px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.open{background:rgba(6,182,212,0.1);color:#0E7490;border:1px solid rgba(6,182,212,0.3);}
+  .badge.taken{background:rgba(34,197,94,0.1);color:#15803D;border:1px solid rgba(34,197,94,0.3);}
+  .muted{color:var(--muted);font-size:12px;}
+  .empty{padding:48px 20px;text-align:center;color:var(--ink-soft);}
+  .empty .big{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .table-scroll{overflow-x:auto;}
+  .refresh-note{font-size:12px;color:var(--muted);margin-top:12px;}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-shell">
+  <div class="login-card">
+    <h1 class="login-title">Admin panel</h1>
+    <p class="login-sub">YO'LDA buyurtmalarini ko'rish uchun parolni kiriting.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="fPassword">Parol</label>
+        <input type="password" id="fPassword" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit" id="loginBtn">Kirish</button>
+      <div id="loginError" class="error hidden"></div>
+    </form>
+  </div>
+</div>
+
+<div id="dashScreen" class="wrap hidden">
+  <div class="top">
+    <div class="brand">YO'LDA<span>.</span> — Admin</div>
+    <div class="top-actions">
+      <button class="btn ghost" id="refreshBtn" type="button">Yangilash</button>
+      <button class="btn ghost" id="logoutBtn" type="button">Chiqish</button>
+    </div>
+  </div>
+
+  <div id="kvWarning" class="kv-warning hidden">
+    Buyurtmalar bazasi (Redis) ulanmagan, shuning uchun tarix bo'sh ko'rinadi.
+    Buyurtmalar baribir Telegram guruhiga yetib boradi — bu faqat admin paneldagi
+    ro'yxatga ta'sir qiladi. Ulash uchun README dagi "Admin panel" bo'limiga qarang.
+  </div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Kod</th>
+            <th>Yo'nalish</th>
+            <th>Og'irlik</th>
+            <th>Turi</th>
+            <th>Narx</th>
+            <th>Mijoz</th>
+            <th>Izoh</th>
+            <th>Holat</th>
+            <th>Vaqt</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty hidden">
+      <div class="big">Hozircha buyurtma yo'q</div>
+      <div>Yangi buyurtmalar shu yerda ko'rinadi.</div>
+    </div>
+  </div>
+  <p class="refresh-note">Har 20 soniyada avtomatik yangilanadi.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var loginScreen = document.getElementById("loginScreen");
+  var dashScreen = document.getElementById("dashScreen");
+  var loginForm = document.getElementById("loginForm");
+  var loginBtn = document.getElementById("loginBtn");
+  var loginError = document.getElementById("loginError");
+  var ordersBody = document.getElementById("ordersBody");
+  var emptyState = document.getElementById("emptyState");
+  var kvWarning = document.getElementById("kvWarning");
+  var pollTimer = null;
+
+  function showLogin(message){
+    dashScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+    if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+    if(message){
+      loginError.textContent = message;
+      loginError.classList.remove("hidden");
+    }
+  }
+
+  function showDash(){
+    loginScreen.classList.add("hidden");
+    dashScreen.classList.remove("hidden");
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+    });
+  }
+  function formatNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function formatTime(ts){
+    if(!ts) return "—";
+    var d = new Date(ts);
+    return d.toLocaleString("uz-UZ", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  }
+
+  var CARGO_LABELS = {
+    GENERAL: "Umumiy yuk", PERISHABLE: "Tez buziluvchi",
+    FRAGILE: "Qimmatbaho / mo'rt", HEAVY: "Og'ir texnika"
+  };
+
+  function renderOrders(orders){
+    if(!orders.length){
+      ordersBody.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      return;
+    }
+    emptyState.classList.add("hidden");
+    ordersBody.innerHTML = orders.map(function(o){
+      var isTaken = o.status === "TAKEN";
+      var badge = isTaken
+        ? '<span class="badge taken">✅ Olindi' + (o.driverName ? ' · ' + escapeHtml(o.driverName) : '') + '</span>'
+        : '<span class="badge open">🕓 Ochiq</span>';
+      return '<tr>'
+        + '<td class="code">' + escapeHtml(o.code) + '</td>'
+        + '<td class="route">' + escapeHtml(o.fromCity) + ' → ' + escapeHtml(o.toCity) + '<div class="muted">' + formatNum(o.distanceKm) + ' km</div></td>'
+        + '<td>' + formatNum(o.weightKg) + ' kg</td>'
+        + '<td>' + escapeHtml(CARGO_LABELS[o.cargoType] || o.cargoType) + '</td>'
+        + '<td class="price">' + formatNum(o.amount) + ' so\'m</td>'
+        + '<td>' + escapeHtml(o.name) + '<div class="muted">' + escapeHtml(o.phone) + '</div></td>'
+        + '<td>' + (o.note ? escapeHtml(o.note) : '<span class="muted">—</span>') + '</td>'
+        + '<td>' + badge + '</td>'
+        + '<td class="muted">' + formatTime(o.createdAt) + '</td>'
+        + '</tr>';
+    }).join("");
+  }
+
+  function loadOrders(){
+    return fetch("/api/admin/orders", {credentials:"same-origin"})
+      .then(function(res){
+        if(res.status === 401){ showLogin(); return null; }
+        return res.json().then(function(json){ return {ok:res.ok, json:json}; });
+      })
+      .then(function(result){
+        if(!result) return;
+        if(!result.ok){
+          throw new Error(result.json.error || "Buyurtmalarni olib bo'lmadi");
+        }
+        showDash();
+        kvWarning.classList.toggle("hidden", !!result.json.storeConfigured);
+        renderOrders(result.json.orders || []);
+      })
+      .catch(function(err){
+        console.error(err);
+      });
+  }
+
+  function startPolling(){
+    if(pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(loadOrders, 20000);
+  }
+
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    loginError.classList.add("hidden");
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Tekshirilmoqda…";
+
+    var password = document.getElementById("fPassword").value;
+
+    fetch("/api/admin/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password: password})
+    })
+      .then(function(res){ return res.json().then(function(json){ return {ok:res.ok, json:json}; }); })
+      .then(function(result){
+        if(!result.ok) throw new Error(result.json.error || "Kirib bo'lmadi");
+        document.getElementById("fPassword").value = "";
+        return loadOrders().then(startPolling);
+      })
+      .catch(function(err){
+        loginError.textContent = err.message;
+        loginError.classList.remove("hidden");
+      })
+      .finally(function(){
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Kirish";
+      });
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", loadOrders);
+
+  document.getElementById("logoutBtn").addEventListener("click", function(){
+    fetch("/api/admin/logout", {method:"POST", credentials:"same-origin"})
+      .finally(function(){ showLogin(); });
+  });
+
+  // On load: try the orders endpoint directly. A valid session skips the
+  // login screen entirely; a 401 shows it.
+  loadOrders().then(function(){
+    if(!dashScreen.classList.contains("hidden")) startPolling();
+  });
+})();
+</script>
+</body>
+</html>
